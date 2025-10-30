@@ -52,5 +52,18 @@ class ProductDraft extends Model
         return $this->belongsToMany(Molecule::class, 'product_molecules', 'product_id', 'molecule_id');
     }
 
+   public function syncMolecules(array $moleculeIds)
+    {
+        // Sync the pivot table
+        $this->molecules()->sync($moleculeIds);
+        // Fetch molecule names
+        $names = $this->molecules()->pluck('name')->toArray();
+        // Generate combination string
+        $combination = implode(', ', $names);
+        // Update the combination field
+        $this->update(['combination' => $combination]);
+        return $this;
+    }
+
 
 }

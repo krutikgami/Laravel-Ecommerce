@@ -20,4 +20,13 @@ class Category extends Model
     {
         return $this->hasMany(ProductPublished::class);
     }
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by_id');
+    }
+
+    public function updatedBy()
+    {
+        return $this->belongsTo(User::class, 'updated_by_id');
+    }
 }

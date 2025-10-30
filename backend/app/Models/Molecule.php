@@ -9,7 +9,7 @@ class Molecule extends Model
 {
     use HasFactory;
     
-     protected $fillable = ['name', 'is_active', 'created_by_id', 'updated_by_id'];
+     protected $fillable = ['name', 'is_active', 'created_by_id', 'updated_by_id','deleted_at'];
 
     public function productDrafts()
     {
@@ -19,5 +19,14 @@ class Molecule extends Model
     public function productPublished()
     {
         return $this->belongsToMany(ProductPublished::class, 'product_molecules', 'molecule_id', 'product_id');
+    }
+     public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by_id');
+    }
+
+    public function updatedBy()
+    {
+        return $this->belongsTo(User::class, 'updated_by_id');
     }
 }
