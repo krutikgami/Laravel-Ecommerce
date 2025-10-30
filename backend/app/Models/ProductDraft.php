@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class ProductDraft extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'name', 'ws_code', 'category_id', 'combination',
+        'is_assured', 'is_live', 'is_discontinued', 'is_active',
+        'published_at', 'created_by_id', 'updated_by_id', 'deleted_at'
+    ];
+
+    protected $casts = [
+        'is_assured' => 'boolean',
+        'is_live' => 'boolean',
+        'is_discontinued' => 'boolean',
+        'is_active' => 'boolean',
+    ];
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class, 'category_id');
+    }
+
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by_id');
+    }
+
+    public function updatedBy()
+    {
+        return $this->belongsTo(User::class, 'updated_by_id');
+    }
+
+    public function productPublished()
+    {
+        return $this->hasOne(ProductPublished::class, 'product_draft_id');
+    }
+
+    public function images()
+    {
+        return $this->hasMany(ProductImage::class, 'product_id');
+    }
+
+    public function molecules()
+    {
+        return $this->belongsToMany(Molecule::class, 'product_molecules', 'product_id', 'molecule_id');
+    }
+
+
+}
