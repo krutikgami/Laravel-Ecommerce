@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\ProductPublishJob;
 use Illuminate\Http\Request;
 
 class ProductPublishedController extends Controller
@@ -27,7 +28,20 @@ class ProductPublishedController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'draft_id' => 'required|exists:product_drafts,id',
+        ]);
+
+        $draftId = $request->draft_id;
+
+        ProductPublishJob::dispatch($draftId, created_by_id: 1);
+
+        info("Publish job queued for draft ID: $draftId");
+
+        return response()->json([
+            'message' => 'Product publish job queued successfully',
+            'draft_id' => $draftId,
+        ]);
     }
 
     /**

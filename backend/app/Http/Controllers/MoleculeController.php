@@ -36,7 +36,8 @@ class MoleculeController extends Controller
     {
         try {
             $requestData = $request->all();
-            $requestData['created_by_id'] = 1;
+            $requestData['created_by_id'] = auth()->id();
+            info(auth()->id());
             $data = $this->moleculeModel->create($requestData);
             if(!$data){
                 return Response::ErrorRes(new Exception('Molecule creation failed', 500));
