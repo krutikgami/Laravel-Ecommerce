@@ -42,7 +42,7 @@ class UserRequest extends FormRequest
                         return [
                             'search' => 'nullable|string|max:255',
                             'category_id' => 'nullable|integer|exists:categories,id',
-                            'is_active' => 'nullable|boolean',
+                            'is_active' => 'nullable|boolean'
                         ];
                     default:
                         return [];

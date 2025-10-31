@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\UserRequest;
 use App\Http\Resources\UserResourceFormat;
 use App\Http\Response\Response;
-use App\Models\User;
+use App\Http\Services\SearchService;
 use Illuminate\Http\Request;
 use App\Models\Molecule;
 use Exception;
@@ -13,13 +13,12 @@ use Illuminate\Database\QueryException;
 
 class MoleculeController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     protected $moleculeModel;
+    protected $searchService;
     public function __construct(Molecule $molecule)
     {
         $this->moleculeModel = $molecule;
+        $this->searchService = new SearchService('Molecule');
     }
     public function index()
     {
@@ -51,9 +50,6 @@ class MoleculeController extends Controller
         }
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
         try {
@@ -68,9 +64,9 @@ class MoleculeController extends Controller
     public function update(Request $request, string $id)
     {
          try {
-            $molecule = $this->moleculeModel->where('id', $id)->whereNull('deleted_at')->firstOrFail();
+            $molecule = $this->moleculeModel->where('id', $id)->whereNull('deleted_at')->first();
             $updateData = $request->only(['name', 'is_active']);
-            $updateData['updated_by_id'] = 1;
+            $updateData['updated_by_id'] = auth()->id();
             $molecule->update($updateData);
             $data = new UserResourceFormat($molecule->fresh());
             return Response::SuccessRes("Molecule updated successfully", $data,200);
@@ -88,12 +84,27 @@ class MoleculeController extends Controller
             $molecule = $this->moleculeModel->where('id', $id)->whereNull('deleted_at')->firstOrFail();
             $molecule->update([
                 'deleted_at' => now(),
-                'updated_by_id' => 1
+                'updated_by_id' => auth()->id()
             ]);
             $data = new UserResourceFormat($molecule->fresh());
             return Response::SuccessRes("Molecule deleted successfully", $data, 200);
         } catch (Exception $e) {
             return Response::ErrorRes($e, 500);
+        }
+    }
+
+    public function search(Request $request)
+    {
+        try {
+            $query = $request->input('q', '');
+            $filters = [];
+            if ($request->has('is_active')) {
+                $filters['is_active'] =  $request->input('is_active');
+            }
+            $results = $this->searchService->search($query, $filters);
+            return Response::SuccessRes("Molecule search results fetched successfully", $results, 200);
+        } catch (Exception $e) {
+           return Response::ErrorRes($e, 500);
         }
     }
 }

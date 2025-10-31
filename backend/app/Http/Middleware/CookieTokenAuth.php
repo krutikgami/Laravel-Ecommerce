@@ -11,14 +11,23 @@ class CookieTokenAuth
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $token = $request->cookie('auth_token');
+        $token = null;
 
-        if ($token) {
-            $accessToken = PersonalAccessToken::findToken($token);
-            if ($accessToken && $accessToken->tokenable) {
-                auth()->setUser($accessToken->tokenable);
-            }
+        $authorizationHeader = $request->header('Authorization');
+
+        if ($authorizationHeader && str_starts_with($authorizationHeader, 'Bearer ')) {
+            $token = substr($authorizationHeader, 7);
         }
+        if (! $token) {
+            return response()->json(['message' => 'Unauthenticated'], 401);
+        }
+
+        $accessToken = PersonalAccessToken::findToken($token);
+
+        if (! $accessToken || ! $accessToken->tokenable) {
+            return response()->json(['message' => 'Invalid or expired token'], 401);
+        }
+        auth()->setUser($accessToken->tokenable);
 
         return $next($request);
     }

@@ -36,13 +36,10 @@ class ProductPublished extends Model
 
     public function images()
     {
-        return $this->hasManyThrough(
-            ProductImage::class,   // Final model
-            ProductDraft::class,   // Intermediate model
-            'id',                  // Foreign key on drafts table (draft.id)
+        return $this->hasMany(
+            ProductImage::class,   
             'product_id',          // Foreign key on images table
             'product_draft_id',    // Local key on published table
-            'id'                   // Local key on drafts table
         );
     }
     public function molecules()
@@ -50,10 +47,9 @@ class ProductPublished extends Model
         return $this->belongsToMany(
             Molecule::class,
             'product_molecules',
-            'product_id',   // Pivot column referencing product_drafts.id
+            'product_id',  
             'molecule_id'
-        )->using(ProductDraft::class)
-         ->withTimestamps();
+        );
     }
 
      public function createdBy()

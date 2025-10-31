@@ -14,11 +14,17 @@ class Response extends JsonResponse{
         ], $status);
     }
 
-    public static function ErrorRes(Exception $e,int $status = 500){
+     public static function ErrorRes(Exception $e, int $status = 500){
         $safeMessage = $e->getCode() === 500 ? 'An unexpected error occurred. Please try again later.' : $e->getMessage();
-        return new JsonResponse([
+        
+        // Ensure the status code is always an integer
+        $httpStatus = is_int($e->getCode()) && $e->getCode() >= 100 && $e->getCode() < 600 
+            ? $e->getCode() 
+            : $status;
+            
+        return new JsonResponse([   
             'success' => false,
             'message' => $safeMessage,
-        ],$e->getCode() ?: $status);
+        ], $httpStatus);
     }
 }

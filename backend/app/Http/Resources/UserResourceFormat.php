@@ -160,6 +160,7 @@ class UserResourceFormat extends JsonResource
                         ];
                     default:
                         return [];
+                }
 
             case $request->is('api/product-published'):
                 switch ($request->method()) {
@@ -184,27 +185,31 @@ class UserResourceFormat extends JsonResource
 
             case $request->is('api/product-published/*'):
                 switch ($request->method()) {
+                    
                     case 'GET':
+                        info($this->id);
                         return [
                             'id' => $this->id,
                             'product_draft_id' => $this->product_draft_id,
                             'name' => $this->name,
                             'ws_code' => $this->ws_code,
                             'category' => optional($this->category)->name,
-                            'images' => $this->images->map(function ($image) {
-                                return [
-                                    'id' => $image->id,
-                                    'url' => $image->url,
-                                ];
-                            }),
                             'combination' => $this->combination,
                             'is_assured' => $this->is_assured,
-                            'is_live' => $this->is_live,
-                            'is_discontinued' => $this->is_discontinued,
-                            'is_active' => $this->is_active,
+                            'is_live' =>  $this->is_live,
+                            'is_discontinued' =>  $this->is_discontinued,
+                            'is_active' =>$this->is_active,
+                            // 'created_by_id' => $this->created_by_id,
+                            // 'updated_by_id' => $this->updated_by_id,
                             'created_at' => $this->created_at,
-                            'updated_at' => $this->updated_at,
+                            'images' => optional($this->draft->images)->map(function ($image) {
+                                return [
+                                    'id' => $image->id,
+                                    'url' => $image->image_url,
+                                ];
+                            })
                         ];
+
                     case 'PUT':
                         return [
                             'id' => $this->id,
@@ -218,7 +223,9 @@ class UserResourceFormat extends JsonResource
                     default:
                         return [];
                 }
+
+            default:
+                return [];
         }
     }
-}
 }

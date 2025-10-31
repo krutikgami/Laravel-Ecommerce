@@ -2,66 +2,86 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Response\Response;
 use Illuminate\Http\Request;
 use App\Models\User;
+use Exception;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cookie;
+use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
      public function register(Request $request)
     {
-        $data = $request->validate([
+        try {
+          $data = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|min:6',
-        ]);
+          ]);
 
-        $data['password'] = Hash::make($data['password']);
-        $user = User::create($data);
+            $data['password'] = Hash::make($data['password']);
+            $user = User::create($data);
 
-        return response()->json(['message' => 'User registered successfully', 'user' => $user]);
+            return Response::SuccessRes(message: 'User registered successfully', data: $user);
+        }catch(ValidationException $ve) {
+            return Response::ErrorRes($ve,422);
+        }catch (Exception $e) {
+            return Response::ErrorRes($e,500);
+        }
+        
     }
     public function login(Request $request)
     {
-        $data = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required'
-        ]);
+        try {
+            $data = $request->validate([
+                'email' => 'required|email',
+                'password' => 'required'
+            ]);
 
-        $user = User::where('email', $data['email'])->first();
+            $user = User::where('email', $data['email'])->first();
 
-        if (! $user || ! Hash::check($data['password'], $user->password)) {
-            return response()->json(['message' => 'Invalid credentials'], 401);
-        }
+            if (! $user || ! Hash::check($data['password'], $user->password)) {
+                return response()->json(['message' => 'Invalid credentials'], 401);
+            }
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+            $token = $user->createToken('auth_token')->plainTextToken;
 
-        $cookie = cookie(
-            'auth_token',
-            $token,
-            60 * 24, 
-            '/',     
-            null,   
-            false,   
-            true    
-        );
-
-        return response()
-            ->json(['message' => 'Login successful', 'user' => $user])
-            ->withCookie($cookie);
+            return Response::SuccessRes(message: 'User logged in successfully', data: [
+                'access_token' => $token,
+                'token_type' => 'Bearer',
+                'user' => $user,
+            ]);
+        }catch(ValidationException $ve) {
+            return Response::ErrorRes($ve,422);
+        } 
+        catch (Exception $e) {
+            return Response::ErrorRes($e,500);
+        }    
+        
     }
 
     public function logout(Request $request)
     {
-        $request->user()->currentAccessToken()->delete();
+        try {
+            $token = null;
 
-        // remove cookie
-        $cookie = Cookie::forget('auth_token');
+            $authorizationHeader = $request->header('Authorization');
+            if ($authorizationHeader && str_starts_with($authorizationHeader, 'Bearer ')) {
+                $token = substr($authorizationHeader, 7);
+            }
 
-        return response()
-            ->json(['message' => 'Logged out successfully'])
-            ->withCookie($cookie);
+            if ($token) {
+                $accessToken = PersonalAccessToken::findToken($token);
+                if ($accessToken) {
+                    $accessToken->delete(); 
+                }
+            }
+            return Response::SuccessRes(message: 'Logged out successfully');
+        } catch (Exception $e) {
+        return Response::ErrorRes($e,500);
+        }
+    
     }
 }
