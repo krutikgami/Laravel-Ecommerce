@@ -2,84 +2,71 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Resources\UserResourceFormat;
+use App\Http\Requests\CategoryRequest;
 use App\Http\Response\Response;
-use App\Models\Category;
+use App\Services\CategoryService;
+use Illuminate\Http\JsonResponse;
 use Exception;
-use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    protected $categoryModel;
-    public function __construct(Category $category)
+    protected $categoryService;
+
+    public function __construct(CategoryService $service)
     {
-        $this->categoryModel = $category;
+        $this->categoryService = $service;
     }
-    public function index()
+
+    public function index(): JsonResponse
     {
-          try {
-            $categories = $this->categoryModel->whereNull('deleted_at')->get();
-            $data = UserResourceFormat::collection($categories);
-            return Response::SuccessRes("Category list fetched successfully", $data,200);
+        try {
+            $categories = $this->categoryService->getAllServices();
+            return Response::SuccessRes('Category list fetched successfully', $categories);
         } catch (Exception $e) {
-            return Response::ErrorRes($e, 500);
+            return $this->handleException($e);
         }
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function show(int $id): JsonResponse
     {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-         try {
-            $category = $this->categoryModel->where('id', $id)->whereNull('deleted_at')->firstOrFail();
-            $data = new UserResourceFormat($category);
-            return Response::SuccessRes("Category details fetched successfully", $data,200);
-        }catch (Exception $e) {
-            return Response::ErrorRes($e, 500);
+        try {
+            $category = $this->categoryService->getByIdService($id);
+            if (!$category) {
+                return Response::ErrorRes(new Exception('Category not found'), 404);
+            }
+            return Response::SuccessRes('Category details fetched successfully', $category);
+        } catch (Exception $e) {
+            return $this->handleException($e);
         }
-    }   
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function store(CategoryRequest $request): JsonResponse
     {
-        //
+        try {
+            $category = $this->categoryService->createService($request->validated());
+            return Response::SuccessRes('Category created successfully', $category, 201);
+        } catch (Exception $e) {
+            return $this->handleException($e);
+        }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function update(CategoryRequest $request, int $id): JsonResponse
     {
-        //
+        try {
+            $category = $this->categoryService->updateService($request->validated(), $id);
+            return Response::SuccessRes('Category updated successfully', $category);
+        } catch (Exception $e) {
+            return $this->handleException($e);
+        }
+    }
+
+    public function destroy(int $id): JsonResponse
+    {
+        try {
+            $this->categoryService->deleteService($id);
+            return Response::SuccessRes('Category deleted successfully');
+        } catch (Exception $e) {
+            return $this->handleException($e);
+        }
     }
 }

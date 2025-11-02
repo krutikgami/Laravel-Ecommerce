@@ -65,6 +65,10 @@ class ProductDraft extends Model
         $this->update(['combination' => $combination]);
         return $this;
     }
-
-
+    
+    public function createImage(array $data)
+    {
+        $this->images()->create($data);
+        return $this;
+    }
 }

@@ -2,7 +2,6 @@
 
 namespace App\Jobs;
 
-use App\Http\Response\Response;
 use App\Models\ProductDraft;
 use App\Models\ProductPublished;
 use Exception;

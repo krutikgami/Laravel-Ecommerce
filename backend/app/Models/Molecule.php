@@ -4,11 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Laravel\Scout\Searchable;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+// use Laravel\Scout\Searchable;
 
 class Molecule extends Model
 {
-    use HasFactory,Searchable;
+    use HasFactory,SoftDeletes;
     
      protected $fillable = ['name', 'is_active', 'created_by_id', 'updated_by_id','deleted_at'];
 

@@ -1,14 +1,15 @@
 <?php
 
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\MoleculeController;
-use App\Http\Controllers\ProductDraftController;
-use App\Http\Controllers\ProductPublishedController;
 use App\Http\Middleware\CookieTokenAuth;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+
+require __DIR__ . '/ApplicationRoutes/AuthRoutes.php';
+require __DIR__ . '/ApplicationRoutes/CategoryRoutes.php';
+require __DIR__ . '/ApplicationRoutes/MoleculeRoutes.php';
+require __DIR__ . '/ApplicationRoutes/ProductDraftRoutes.php';
+require __DIR__ . '/ApplicationRoutes/ProductPublishRoutes.php';
 
 /*
 |--------------------------------------------------------------------------
@@ -25,16 +26,16 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-Route::post('login',[AuthController::class,'login']);
-Route::post('register',[AuthController::class,'register']);
+// Route::post('login',[AuthController::class,'login']);
+// Route::post('register',[AuthController::class,'register']);
 
 Route::middleware( [CookieTokenAuth::class])->group(function(){
-    Route::post('logout',[AuthController::class,'logout']);
-    Route::resource('product-drafts', ProductDraftController::class);
-    Route::resource('product-published', ProductPublishedController::class);
+    // Route::post('logout',[AuthController::class,'logout']);
+    // Route::resource('product-drafts', ProductDraftController::class);
+    // Route::resource('product-published', ProductPublishedController::class);
     Route::get('molecules/search',[MoleculeController::class,'search']);
-    Route::resource('molecules', MoleculeController::class);
-    Route::resource('categories', CategoryController::class);
+    // Route::resource('molecules', MoleculeController::class);
+    // Route::resource('categories', CategoryController::class);
 });
 
 

@@ -4,12 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Category extends Model
 {
-    use HasFactory;
+    use HasFactory,SoftDeletes;
 
-     protected $fillable = ['name', 'is_active', 'created_by_id', 'updated_by_id'];
+     protected $fillable = ['name', 'is_active', 'created_by_id', 'updated_by_id', 'deleted_at'];
 
     public function productDrafts()
     {

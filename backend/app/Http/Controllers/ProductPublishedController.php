@@ -2,65 +2,43 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ProductPublishRequest;
 use App\Http\Resources\UserResourceFormat;
 use App\Http\Response\Response;
-use App\Jobs\ProductPublishJob;
-use App\Models\ProductDraft;
-use App\Models\ProductPublished;
-use Dotenv\Exception\ValidationException;
+use App\Services\ProductPublishService;
 use Exception;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Database\QueryException;
-use Illuminate\Http\Request;
-
 class ProductPublishedController extends Controller
 {
-    protected $productPublishedModel;
-    public function __construct(ProductPublished $productPublished)
+    protected $productPublishService;
+    public function __construct(ProductPublishService $productPublishService)
     {
-        $this->productPublishedModel = $productPublished;
+        $this->productPublishService = $productPublishService;
     }
     public function index()
     {
-        $products = $this->productPublishedModel->whereNull('deleted_at')->get();
-        $data = UserResourceFormat::collection($products);
-        return Response::SuccessRes(message: 'Product published list fetched successfully', data: $data);
+        try {
+            $products = $this->productPublishService->getAllProductPublishedService();
+            $data = UserResourceFormat::collection($products);
+            return Response::SuccessRes(message: 'Product published list fetched successfully', data: $data);
+        } catch (Exception $e) {
+            return $this->handleException($e);
+        }
     }
 
-    public function store(Request $request)
+    public function store(ProductPublishRequest $request)
     {
         try {
-            $request->validate([
-            'draft_id' => 'required|exists:product_drafts,id',
-        ]);
-
-        $draftId = $request->draft_id;
-        
-        $productPublishedExists = ProductPublished::where('product_draft_id', $draftId)->first();
-        if ($productPublishedExists) {
-            return Response::ErrorRes(new Exception("Product already published for draft ID: " . $draftId));
-        }
-        ProductPublishJob::dispatch(draftId : $draftId, created_by_id: auth()->id());
-        ProductDraft::where('id', $draftId)->update([
-            'published_at' => now(),
-        ]);
-
-        info("Publish job queued for draft ID: $draftId");
-        return Response::SuccessRes(message: 'Product publish job queued successfully', data: ['draft_id' => $draftId]);
+            $publishProduct = $this->productPublishService->createProductPublishedService($request->validated());
+            return Response::SuccessRes(message: 'Product publish job queued successfully', data: ['draft_id' => $publishProduct]);
         } catch (Exception $e) {
            return Response::ErrorRes($e,500);
         }
     }
 
-    public function show(string $id)
+    public function show(int $id)
     {
         try {
-            $product = $this->productPublishedModel
-                ->with(['draft.images', 'draft.molecules'])
-                ->where('id', $id)
-                ->whereNull('deleted_at')
-                ->firstOrFail();
-            info($product->toArray());
+            $product = $this->productPublishService->getProductPublishedByIdService($id);
             $data =  new UserResourceFormat($product);
             return Response::SuccessRes(message: 'Product publish details fetched successfully', data: $data);
         }catch (Exception $e) {
@@ -68,63 +46,22 @@ class ProductPublishedController extends Controller
         }
     }
 
-  public function update(Request $request, string $id)
-{
-    try {
-        // Find product draft (ensure not deleted)
-        $product = $this->productPublishedModel->where('id', $id)
-            ->whereNull('deleted_at')
-            ->firstOrFail();
-
-        // Update main fields
-        $product->update([
-            'name' => $request->name ?? $product->name,
-            'category_id' => $request->category_id ?? $product->category_id,
-            'is_assured' => $request->is_assured ?? $product->is_assured,
-            'is_live' => $request->is_live ?? $product->is_live,
-            'is_discontinued' => $request->is_discontinued ?? $product->is_discontinued,
-            'is_active' => $request->is_active ?? $product->is_active,
-            'updated_by_id' => auth()->id(),
-        ]);
-
-        // Update molecule relations
-        $product->molecules()->detach();
-        if ($request->has('molecules_id')) {
-            $product->syncMolecules($request->molecules_id);
-        }
-
-        if ($request->has('images')) {
-            $product->images()->delete();
-            foreach ($request->images as $index => $imageurl) {
-                $product->images()->create([
-                    'image_url' => $imageurl,
-                    'position' => $index,
-                    'created_by_id' => auth()->id(),
-                ]);
-            }
-        }
-
-        // $filterData = new UserResourceFormat($product);
-
-        return Response::SuccessRes(message: 'Product publish updated successfully', data: $product->fresh()); 
-    }catch(ValidationException $ve) {
-            return Response::ErrorRes($ve,422);
-    }
-     catch (ModelNotFoundException $e) {
-       return Response::ErrorRes($e,404);
-    } catch (Exception $e) {
-        return Response::ErrorRes($e,500);
-    }
-}
-    
-    public function destroy(string $id)
+    public function update(ProductPublishRequest $request, int $id)
     {
         try {
-            $product = $this->productPublishedModel->findOrFail($id);
-            $product->update(['deleted_at' => now()]);
+            $product = $this->productPublishService->updateProductPublishedService($request->validated(), $id);
+            return Response::SuccessRes(message: 'Product publish updated successfully', data: $product->fresh()); 
+        } catch (Exception $e) {
+            return $this->handleException($e);
+        }
+    }
+    public function destroy(int $id)
+    {
+        try {
+            $product = $this->productPublishService->deleteProductPublishedService($id);
             return Response::SuccessRes(message: 'Product published deleted successfully', data: new UserResourceFormat($product->fresh()));
         } catch (Exception $e) {
-            return Response::ErrorRes($e,500);
+            return $this->handleException($e);
         }
     }
 }

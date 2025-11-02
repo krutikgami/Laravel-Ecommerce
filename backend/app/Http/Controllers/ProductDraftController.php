@@ -2,162 +2,68 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\UserRequest;
+use App\Http\Requests\ProductDraftRequest;
 use App\Http\Resources\UserResourceFormat;
 use App\Http\Response\Response;
-use App\Models\ProductDraft;
+use App\Services\ProductDraftService;
 use Exception;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 
 class ProductDraftController extends Controller
 {
-    protected $productDraftModel;
-    public function __construct(ProductDraft $productDraft)
+    protected $productDraftService;
+    public function __construct(ProductDraftService $productDraftService)
     {
-        $this->productDraftModel = $productDraft;
+        $this->productDraftService = $productDraftService;
     }
    
     public function index() {
          try {
-            $products = $this->productDraftModel
-                ->whereNull('deleted_at')
-                ->get();
-
+            $products = $this->productDraftService->getAllProductDraftsService();
             $data = UserResourceFormat::collection($products);
            return Response::SuccessRes(message: 'Product draft list fetched successfully', data: $data);
         } catch (Exception $e) {
-            return Response::ErrorRes($e,500);
+            return $this->handleException($e);
         }
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(UserRequest $request)
+    public function store(ProductDraftRequest $request)
     {
         try {
-            $product = $this->productDraftModel->create([
-            'name' => $request->name,
-            'ws_code' => str_pad(rand(0, 99999), 5, '0', STR_PAD_LEFT),
-            'category_id' => $request->category_id,
-            'is_assured' => $request->is_assured ?? false,
-            'is_live' => $request->is_live ?? false,
-            'is_discontinued' => $request->is_discontinued ?? false,
-            'is_active' => $request->is_active ?? false,
-            'created_by_id' => auth()->id(),
-        ]);
-        if ($request->has('molecules_id')) {
-            $product->syncMolecules($request->molecules_id);
+            $product = $this->productDraftService->createProductDraftService($request->validated());
+            return Response::SuccessRes(message: 'Product draft created successfully', data: new UserResourceFormat($product));
+        } catch (Exception $e) {
+            return $this->handleException($e);
         }
-        if ($request->has('images')) {
-            foreach ($request->images as $index => $imageurl) {
-                $product->images()->create([
-                    'image_url' => $imageurl,
-                    'position' => $index,
-                    'created_by_id' => auth()->id(),
-                ]);
-            }
-        }
-         $filterData = new UserResourceFormat($product->fresh());
-         return Response::SuccessRes(message: 'Product draft created successfully', data: $filterData);
-        }catch(ValidationException $ve) {
-            return Response::ErrorRes($ve,422);
-        }
-         catch (Exception $e) {
-            return Response::ErrorRes($e,500);
-        }
-        
     }
 
-    public function show(string $id)
+    public function show(int $id)
     {
       try {
-            $product = $this->productDraftModel
-                ->with(['images', 'molecules'])
-                ->where('id', $id)
-                ->whereNull('deleted_at')
-                ->firstOrFail();
+            $product = $this->productDraftService->getProductDraftByIdService($id);
             $data = new UserResourceFormat($product);
             return Response::SuccessRes(message: 'Product draft details fetched successfully', data: $data);
         } catch (Exception $e) {
-           return Response::ErrorRes($e,500);
+           return $this->handleException($e);
         }
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-public function update(Request $request, string $id)
-{
-    try {
-        // Find product draft (ensure not deleted)
-        $product = $this->productDraftModel->where('id', $id)
-            ->whereNull('deleted_at')
-            ->firstOrFail();
-
-        // Update main fields
-        $product->update([
-            'name' => $request->name ?? $product->name,
-            'category_id' => $request->category_id ?? $product->category_id,
-            'is_assured' => $request->is_assured ?? $product->is_assured,
-            'is_live' => $request->is_live ?? $product->is_live,
-            'is_discontinued' => $request->is_discontinued ?? $product->is_discontinued,
-            'is_active' => $request->is_active ?? $product->is_active,
-            'updated_by_id' => auth()->id(),
-        ]);
-
-        // Update molecule relations
-        // $product->molecules()->detach();
-        if ($request->has('molecules_id')) {
-            $product->syncMolecules($request->molecules_id);
-        }
-
-        if ($request->has('images')) {
-            $product->images()->delete();
-            foreach ($request->images as $index => $imageurl) {
-                $product->images()->create([
-                    'image_url' => $imageurl,
-                    'position' => $index,
-                    'created_by_id' => auth()->id(),
-                ]);
-            }
-        }
-
-        // $filterData = new UserResourceFormat($product);
-
-        return Response::SuccessRes(message: 'Product draft updated successfully', data: $product->fresh()); 
-    }catch(ValidationException $ve) {
-            return Response::ErrorRes($ve,422);
-    }
-     catch (ModelNotFoundException $e) {
-       return Response::ErrorRes($e,404);
-    } catch (Exception $e) {
-        return Response::ErrorRes($e,500);
-    }
-}
-
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function update(ProductDraftRequest $request, int $id)
     {
         try {
-            $product = $this->productDraftModel->findOrFail($id);
-            $product->delete();
-            return Response::SuccessRes(message: 'Product draft deleted successfully', data: new UserResourceFormat($product->fresh()));
+            $product = $this->productDraftService->updateProductDraftService($request->validated(), $id);
+            return Response::SuccessRes(message: 'Product draft updated successfully', data: $product->fresh()); 
+            }catch(Exception $e) {
+                return $this->handleException($e);
+            }
+    }
+
+    public function destroy(int $id)
+    {
+        try {
+            $product = $this->productDraftService->deleteProductDraftService($id);
+            return Response::SuccessRes(message: 'Product draft deleted successfully', data: $product);
         } catch (Exception $e) {
-            return Response::ErrorRes($e,500);
+            return $this->handleException($e);
         }
     }
 }

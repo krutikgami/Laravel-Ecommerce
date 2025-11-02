@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ProductPublished extends Model
 {
-    use HasFactory;
+    use HasFactory,SoftDeletes;
 
 
     protected $fillable = [
@@ -61,5 +62,14 @@ class ProductPublished extends Model
     {
         return $this->belongsTo(User::class, 'updated_by_id');
     }
+
+    public function createImage(array $data)
+    {
+        $this->images()->create($data);
+        return $this;
+    }
+
+    
+
 
 }
