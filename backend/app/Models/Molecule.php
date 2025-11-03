@@ -6,11 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-// use Laravel\Scout\Searchable;
+use Laravel\Scout\Searchable;
 
 class Molecule extends Model
 {
-    use HasFactory,SoftDeletes;
+    use HasFactory,SoftDeletes,Searchable;
     
      protected $fillable = ['name', 'is_active', 'created_by_id', 'updated_by_id','deleted_at'];
 
@@ -36,7 +36,8 @@ class Molecule extends Model
     public function toSearchableArray()
     {
         return[
-            'name'=> $this->name
+            'name'=> $this->name,
+            'is_active'=> $this->is_active,
         ];
     }
 }

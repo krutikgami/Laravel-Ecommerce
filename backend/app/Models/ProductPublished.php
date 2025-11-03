@@ -5,11 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Laravel\Scout\Searchable;
 
 class ProductPublished extends Model
 {
-    use HasFactory,SoftDeletes;
-
+    use HasFactory,SoftDeletes,Searchable;
 
     protected $fillable = [
         'product_draft_id', 'name', 'ws_code', 'category_id', 'combination',
@@ -39,8 +39,8 @@ class ProductPublished extends Model
     {
         return $this->hasMany(
             ProductImage::class,   
-            'product_id',          // Foreign key on images table
-            'product_draft_id',    // Local key on published table
+            'product_id',        
+            'product_draft_id',   
         );
     }
     public function molecules()
@@ -70,6 +70,17 @@ class ProductPublished extends Model
     }
 
     
-
+     public function toSearchableArray()
+    {
+        return[
+            'name'=> $this->name,
+            'ws_code'=> $this->ws_code,
+            'combination'=> $this->combination,
+            'is_active'=> $this->is_active,
+            'is_assured'=> $this->is_assured,
+            'is_live'=> $this->is_live,
+            'is_discontinued'=> $this->is_discontinued
+        ];
+    }
 
 }

@@ -47,7 +47,7 @@ class ProductPublishService extends BaseService
             if ($draftIdExists) {
                 throw new Exception("Draft ID already exists");
             }
-            ProductPublishJob::dispatch($data['draft_id'],3);
+            ProductPublishJob::dispatch($data['draft_id'], auth()->id());
             $this->productDraftRepository->update($data['draft_id'], ['published' => now()]);
             return $draftIdExists;
         } catch (Exception $e) {
@@ -67,6 +67,7 @@ class ProductPublishService extends BaseService
             $images = $data['images'] ?? null;
             
             unset($data['molecules_id'], $data['images']);
+            $data['updated_by_id'] = auth()->id();
 
             $this->productPublishRepository->update($id, $data);
 

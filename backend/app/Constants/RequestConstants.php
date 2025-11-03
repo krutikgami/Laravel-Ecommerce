@@ -3,6 +3,8 @@
 // Auth Routes
 define('AUTH_LOGIN', 'api.login');
 define('AUTH_REGISTER', 'api.register');
+define('AUTH_LOGOUT', 'api.logout');
+
 
 // Molecule Routes
 define('MOLECULE_CREATE', 'api.molecules.store');

@@ -41,6 +41,7 @@ class CategoryService
     public function createService(array $data)
     {
         try {
+            $data['created_by_id'] = auth()->id();
             return $this->categoryRepo->create($data);
         } catch (Exception $e) {
            throw $e;
@@ -50,6 +51,7 @@ class CategoryService
     public function updateService(array $data, int $id)
     {
         try {
+            $data['updated_by_id'] = auth()->id();
             $category = $this->categoryRepo->update($id, $data);
             if (!$category) {
                 throw new Exception("Category not found.");

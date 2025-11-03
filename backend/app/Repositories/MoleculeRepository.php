@@ -37,7 +37,7 @@ class MoleculeRepository extends BaseRepository implements MoleculeInterface
         return null;
     }
     public function delete($id)
-    {
+    {   
         $record = $this->find($id);
         if ($record) {
             return $record->delete();

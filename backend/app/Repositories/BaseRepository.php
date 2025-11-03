@@ -42,4 +42,8 @@ class BaseRepository
         }
         return false;
     }
+
+    public function paginate($perPage=2, $columns = ["*"]){
+        return $this->model->paginate($perPage, $columns);
+    }
 }

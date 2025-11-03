@@ -40,6 +40,7 @@ class ProductDraftService extends BaseService
     public function createProductDraftService(array $data)
     {
         try {
+            $data['created_by_id'] = auth()->id();
             $moleculesId = $data['molecules_id'] ?? [];
             $images = $data['images'] ?? [];
             
@@ -72,6 +73,7 @@ class ProductDraftService extends BaseService
     public function updateProductDraftService(array $data, int $id)
     {
         try {
+
             $product = $this->productDraftRepository->find($id);
             
             if (!$product) {
@@ -82,6 +84,7 @@ class ProductDraftService extends BaseService
             $images = $data['images'] ?? null;
             
             unset($data['molecules_id'], $data['images']);
+            $data['updated_by_id'] = auth()->id();
             
             $this->productDraftRepository->update($id, $data);
             

@@ -1,6 +1,9 @@
 <?php
 
+use App\Models\Category;
 use App\Models\Molecule;
+use App\Models\ProductDraft;
+use App\Models\ProductPublished;
 
 return [
 
@@ -145,6 +148,16 @@ return [
             Molecule::class => [
                 'filterableAttributes' => ['is_active'],
                 'sortableAttributes' => ['created_at'],
+            ],
+            Category::class => [
+                'filterableAttributes' => ['is_active'],
+                'sortableAttributes' => ['created_at'],
+            ],
+            ProductDraft::class => [
+                'filterableAttributes' => ['is_active','is_assured','is_live','is_discontinued'],
+            ],
+            ProductPublished::class => [
+                'filterableAttributes' => ['is_active','is_assured','is_live','is_discontinued'],
             ],
         ],
     ],

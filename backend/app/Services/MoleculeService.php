@@ -38,6 +38,7 @@ class MoleculeService extends BaseService
     public function createMoleculeService(array $data)
     {
         try {
+            $data['created_by_id'] = auth()->id();
             return $this->moleculeRepository->create($data);
         } catch (Exception $e) {
             throw $e;
@@ -46,6 +47,7 @@ class MoleculeService extends BaseService
     public function updateMoleculeService(array $data, int $id)
     {
         try {
+            $data['updated_by_id'] = auth()->id();
             $molecule = $this->moleculeRepository->update($id, $data);
             if (!$molecule) {
                 throw new Exception("Molecule not found.");

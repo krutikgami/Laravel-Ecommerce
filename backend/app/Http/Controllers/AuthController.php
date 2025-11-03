@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\AuthRequest;
+use App\Http\Resources\AuthResource;
+use App\Http\Resources\UserResourceFormat;
 use App\Http\Response\Response;
 use App\Services\AuthService;
 use Illuminate\Http\Request;
@@ -21,7 +23,7 @@ class AuthController extends Controller
     {
         try {
             $user = $this->authService->registerService($request->validated());
-            return Response::SuccessRes('User registered successfully', $user);
+            return Response::SuccessRes('User registered successfully', new AuthResource($user));
         } catch (Exception $e) {
             return $this->handleException($e);
         }
@@ -31,7 +33,7 @@ class AuthController extends Controller
     {
         try {
             $loginData = $this->authService->loginService($request->validated());
-            return Response::SuccessRes('User logged in successfully', $loginData);
+            return Response::SuccessRes('User logged in successfully', new AuthResource((object)$loginData));
         } catch (Exception $e) {
             return $this->handleException($e);
         }
@@ -41,7 +43,7 @@ class AuthController extends Controller
     {
         try {
             $this->authService->logoutService($request);
-            return Response::SuccessRes('Logged out successfully');
+            return Response::SuccessRes(message: 'Logged out successfully');
         } catch (Exception $e) {
             return $this->handleException($e);
         }

@@ -2,9 +2,7 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-
-class ProductPublishRequest extends FormRequest
+class ProductPublishRequest extends BaseRequest
 {
     public function authorize(): bool
     {

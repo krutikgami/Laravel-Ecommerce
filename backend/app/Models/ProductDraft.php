@@ -5,10 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Laravel\Scout\Searchable;
 
 class ProductDraft extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes,Searchable;
 
     protected $fillable = [
         'name', 'ws_code', 'category_id', 'combination',
@@ -70,5 +71,18 @@ class ProductDraft extends Model
     {
         $this->images()->create($data);
         return $this;
+    }
+
+    public function toSearchableArray()
+    {
+        return[
+            'name'=> $this->name,
+            'ws_code'=> $this->ws_code,
+            'combination'=> $this->combination,
+            'is_active'=> $this->is_active,
+            'is_assured'=> $this->is_assured,
+            'is_live'=> $this->is_live,
+            'is_discontinued'=> $this->is_discontinued
+        ];
     }
 }

@@ -5,10 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Laravel\Scout\Searchable;
 
 class Category extends Model
 {
-    use HasFactory,SoftDeletes;
+    use HasFactory,SoftDeletes,Searchable;
 
      protected $fillable = ['name', 'is_active', 'created_by_id', 'updated_by_id', 'deleted_at'];
 
@@ -29,5 +30,13 @@ class Category extends Model
     public function updatedBy()
     {
         return $this->belongsTo(User::class, 'updated_by_id');
+    }
+
+    public function toSearchableArray()
+    {
+        return[
+            'name'=> $this->name,
+            'is_active'=> $this->is_active,
+        ];
     }
 }
